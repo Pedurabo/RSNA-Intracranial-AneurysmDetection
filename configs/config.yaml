@@ -1,0 +1,94 @@
+# RSNA Intracranial Aneurysm Detection Configuration
+
+# Data Configuration
+data:
+  train_data_path: "data/train"
+  test_data_path: "data/test"
+  train_csv_path: "data/train.csv"
+  test_csv_path: "data/test.csv"
+  image_size: [128, 128, 128]  # 3D volume size
+  channels: 1  # Grayscale medical images
+  modalities: ["CTA", "MRA", "T1", "T2"]
+  num_classes: 14
+  
+# Model Configuration
+model:
+  name: "resnet3d_50"  # Options: resnet3d_50, resnext3d_50, efficientnet3d, vit3d
+  pretrained: true
+  dropout: 0.3
+  attention: true
+  multi_scale: true
+  
+# Training Configuration
+training:
+  epochs: 100
+  batch_size: 8
+  num_workers: 4
+  learning_rate: 0.001
+  weight_decay: 0.0001
+  scheduler: "cosine_annealing"  # Options: step, cosine_annealing, plateau
+  warmup_epochs: 5
+  gradient_accumulation_steps: 2
+  
+# Cross-validation
+cv:
+  n_folds: 5
+  stratified: true
+  random_state: 42
+  
+# Data Augmentation
+augmentation:
+  rotation_range: [-15, 15]
+  scale_range: [0.9, 1.1]
+  brightness_range: [0.8, 1.2]
+  contrast_range: [0.8, 1.2]
+  noise_factor: 0.05
+  elastic_deformation: true
+  
+# Loss Function
+loss:
+  primary: "bce"  # Binary Cross Entropy
+  secondary: "focal"  # Focal Loss for class imbalance
+  focal_alpha: 0.25
+  focal_gamma: 2.0
+  label_smoothing: 0.1
+  
+# Optimizer
+optimizer:
+  name: "adamw"  # Options: adam, adamw, sgd
+  betas: [0.9, 0.999]
+  eps: 1e-8
+  
+# Evaluation
+evaluation:
+  metric: "auc_roc"
+  threshold: 0.5
+  test_time_augmentation: true
+  ensemble_method: "mean"  # Options: mean, voting, stacking
+  
+# Hardware
+hardware:
+  device: "cuda"  # Options: cuda, cpu, mps
+  mixed_precision: true
+  deterministic: false
+  
+# Logging
+logging:
+  log_dir: "logs"
+  save_checkpoints: true
+  save_best_only: true
+  monitor: "val_loss"
+  mode: "min"
+  
+# Paths
+paths:
+  model_save_dir: "models"
+  submission_dir: "submissions"
+  log_dir: "logs"
+  
+# Competition specific
+competition:
+  submission_format: "csv"
+  runtime_limit_hours: 12
+  internet_disabled: true
+  external_data_allowed: true
